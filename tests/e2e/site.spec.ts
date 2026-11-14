@@ -295,3 +295,8 @@ test("área administrativa: não indexada e sem dados sem login", async ({ page 
   await page.waitForLoadState("networkidle");
   await expect(page.getByLabel("WhatsApp", { exact: true })).toHaveCount(0);
 });
+
+test("faixa de aviso não aparece sem aviso ativo (testes usam o padrão do código)", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByTestId("notice-banner")).toHaveCount(0);
+});

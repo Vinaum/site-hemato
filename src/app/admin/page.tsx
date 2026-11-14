@@ -14,6 +14,7 @@ import {
   type ContactKey,
 } from "@/lib/content";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
+import NoticeEditor from "@/components/admin/NoticeEditor";
 
 type Phase = "loading" | "ready" | "denied" | "expired";
 type Notice = { kind: "ok" | "error"; text: string } | null;
@@ -245,6 +246,8 @@ export default function AdminPage() {
           {saving ? "Salvando…" : "Salvar alterações"}
         </button>
       </form>
+
+      <NoticeEditor />
     </>
   );
 }

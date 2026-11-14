@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import ContactBar from "@/components/layout/ContactBar";
 import { doctor } from "@/content/site";
 import { ALLOW_INDEXING } from "@/lib/site";
+import NoticeBanner from "@/components/layout/NoticeBanner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -49,6 +50,7 @@ export default function RootLayout({
           Ir para o conteúdo
         </a>
         <Header />
+        <NoticeBanner />
         <main id="conteudo">{children}</main>
         <Footer />
         <ContactBar />
