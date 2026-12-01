@@ -1,5 +1,7 @@
 
 export const home = {
+  /** Credenciais exibidas no topo, abaixo dos botões (o CRM e o RQE vêm de site.ts). */
+  highlights: ["Residência no HC-FMUSP", "Título de especialista pela ABHH"],
   kicker: "Hematologia e Hemoterapia",
   heroText:
     "Médico formado pela Faculdade de Medicina da USP e especializado em Clínica Médica, Hematologia e Hemoterapia pelo Hospital das Clínicas da FMUSP.",
