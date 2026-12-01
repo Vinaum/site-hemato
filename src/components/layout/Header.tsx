@@ -56,7 +56,7 @@ export default function Header() {
         <nav
           id="menu-principal"
           aria-label="Principal"
-          className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b border-line bg-background px-6 py-4 md:static md:flex md:flex-row md:gap-2 md:border-0 md:p-0`}
+          className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b border-line bg-background px-6 py-4 md:static md:bg-transparent md:flex md:flex-row md:gap-2 md:border-0 md:p-0`}
         >
           {navItems.map((item) => (
             <Link
