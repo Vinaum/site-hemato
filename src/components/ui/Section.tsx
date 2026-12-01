@@ -22,7 +22,7 @@ export default function Section({
       aria-labelledby={labelledBy}
       className={`py-16 md:py-24 ${tones[tone]}`}
     >
-      <Container>{children}</Container>
+      <Container className="reveal">{children}</Container>
     </section>
   );
 }

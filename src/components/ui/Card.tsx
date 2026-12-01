@@ -1,9 +1,5 @@
 import type { ReactNode } from "react";
 
 export default function Card({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-lg border border-line bg-surface p-6">
-      {children}
-    </div>
-  );
+  return <div className="h-full rounded-2xl bg-surface p-7 shadow-card">{children}</div>;
 }

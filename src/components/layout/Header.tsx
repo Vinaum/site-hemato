@@ -12,6 +12,13 @@ import { withBase } from "@/lib/site";
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const links = getContactLinks();
 
   useEffect(() => {
@@ -27,7 +34,7 @@ export default function Header() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-background/75 backdrop-blur">
+    <header className={`sticky top-0 z-30 border-b bg-background/75 backdrop-blur transition-shadow duration-300 ${scrolled ? "border-transparent shadow-header" : "border-line"}`}>
       <Container className="relative flex h-18 items-center justify-between gap-4">
         <Link
           href="/"
@@ -57,9 +64,9 @@ export default function Header() {
               href={item.href}
               onClick={() => setOpen(false)}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`rounded-md px-3 py-3 text-base hover:bg-sage md:py-2 ${
+              className={`rounded-full px-4 py-3 text-base transition-colors hover:bg-sage md:py-2 ${
                 isActive(item.href)
-                  ? "font-semibold text-primary"
+                  ? "bg-sage font-semibold text-primary-dark"
                   : "text-ink"
               }`}
             >

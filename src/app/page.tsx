@@ -32,7 +32,7 @@ export default function Home() {
         <div className="grid items-center gap-12 md:grid-cols-2">
           <div>
             <p className="font-medium text-primary">{home.kicker}</p>
-            <h1 className="mt-3 text-4xl md:text-5xl">{doctor.name}</h1>
+            <h1 className="mt-3 text-[clamp(2.5rem,5vw,3.75rem)] leading-[1.05] tracking-tight">{doctor.name}</h1>
             <p className="mt-6 max-w-prose text-lg">{home.heroText}</p>
 
             <div className="mt-8 flex flex-wrap gap-3">

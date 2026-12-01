@@ -30,7 +30,7 @@ export default function Institutions() {
                 href={inst.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-full flex-col items-center text-center rounded-lg border border-line bg-background p-6 transition hover:border-primary hover:bg-sage hover:shadow-sm motion-safe:hover:-translate-y-0.5"
+                className="flex h-full flex-col items-center text-center rounded-2xl bg-surface shadow-card p-6 transition hover:bg-sage hover:shadow-card-hover motion-safe:hover:-translate-y-0.5"
               >
                 {logo ? (
                   <span className="flex h-14 items-center justify-center">
