@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import HeroDecoration from "@/components/sections/HeroDecoration";
 import { doctor } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 import Section from "@/components/ui/Section";
@@ -33,8 +34,8 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 export default function PrivacidadePage() {
   return (
-    <Section>
-      <SectionHeading
+    <Section tone="sand" decoration={<HeroDecoration />}>
+      <SectionHeading eyebrow="Transparência"
         as="h1"
         title="Política de privacidade"
         intro="Como este site trata dados pessoais, de acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018)."

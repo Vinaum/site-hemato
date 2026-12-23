@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
+import HeroDecoration from "@/components/sections/HeroDecoration";
 import { contact } from "@/content/site";
 import { consultations } from "@/content/pages";
 import { getContactLinks } from "@/lib/contact";
@@ -18,8 +19,8 @@ export default function ConsultasPage() {
 
   return (
     <>
-      <Section>
-        <SectionHeading
+      <Section tone="sand" decoration={<HeroDecoration />}>
+        <SectionHeading eyebrow="Atendimento"
           as="h1"
           title="Consultas"
           intro="Em breve, serão divulgadas informações sobre os canais de agendamento."

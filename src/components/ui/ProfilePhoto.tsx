@@ -27,7 +27,7 @@ export default function ProfilePhoto({
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       decoding="async"
-      className={`block aspect-[4/5] w-full rounded-lg object-cover ${className}`}
+      className={`block aspect-[4/5] w-full object-cover ${className || "rounded-lg"}`}
     />
   );
 }

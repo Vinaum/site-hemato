@@ -39,12 +39,18 @@ export const about = {
   ],
 };
 
-export type PracticeArea = { title: string; items: string[] };
+export type PracticeArea = {
+  title: string;
+  items: string[];
+  /** Ícone do grupo; sem ele, usa-se a ordem: sangue, coagulação, onco. */
+  icon?: "sangue" | "coagulacao" | "onco";
+};
 
 /** Áreas de atuação agrupadas. Validar os grupos com o médico. */
 export const practiceAreas: PracticeArea[] = [
   {
     title: "Alterações do sangue",
+    icon: "sangue",
     items: [
       "Anemias",
       "Plaquetas baixas (plaquetopenias)",
@@ -55,10 +61,12 @@ export const practiceAreas: PracticeArea[] = [
   },
   {
     title: "Coagulação e trombose",
+    icon: "coagulacao",
     items: ["Distúrbios de sangramento", "Tromboses", "Trombofilias"],
   },
   {
     title: "Onco-hematologia",
+    icon: "onco",
     items: ["Leucemias", "Linfomas", "Mieloma múltiplo", "Aumento de linfonodos (ínguas)"],
   },
 ];

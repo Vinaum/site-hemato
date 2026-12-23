@@ -1,4 +1,6 @@
 import { pageMetadata } from "@/lib/seo";
+import ContactCta from "@/components/sections/ContactCta";
+import HeroDecoration from "@/components/sections/HeroDecoration";
 import PracticeAreas from "@/components/sections/PracticeAreas";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -12,9 +14,21 @@ export const metadata = pageMetadata({
 
 export default function AtuacaoPage() {
   return (
-    <Section>
-      <SectionHeading as="h1" title="Áreas de atuação" />
-      <PracticeAreas variant="full" />
-    </Section>
+    <>
+      <Section tone="sand" decoration={<HeroDecoration />}>
+        <SectionHeading
+          as="h1"
+          eyebrow="Especialidade"
+          title="Áreas de atuação"
+          intro="Condições do sangue acompanhadas pelo Dr. Marco Aurélio Sartori."
+        />
+      </Section>
+
+      <Section>
+        <PracticeAreas variant="full" />
+      </Section>
+
+      <ContactCta />
+    </>
   );
 }

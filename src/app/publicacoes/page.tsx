@@ -1,4 +1,5 @@
 import { publications } from "@/content/publications";
+import HeroDecoration from "@/components/sections/HeroDecoration";
 import { groupByYear } from "@/lib/publications";
 import { pageMetadata } from "@/lib/seo";
 import PublicationItem from "@/components/ui/PublicationItem";
@@ -16,12 +17,15 @@ export default function PublicacoesPage() {
   const groups = groupByYear(publications);
 
   return (
-    <Section>
-      <SectionHeading
+    <>
+    <Section tone="sand" decoration={<HeroDecoration />}>
+      <SectionHeading eyebrow="Produção científica"
         as="h1"
         title="Publicações científicas"
         intro="Produção científica com links para as fontes originais."
       />
+      </Section>
+      <Section>
 
       {groups.length === 0 ? (
         <p className="max-w-prose text-lg">Lista em preparação.</p>
@@ -44,5 +48,6 @@ export default function PublicacoesPage() {
         </div>
       )}
     </Section>
+    </>
   );
 }
