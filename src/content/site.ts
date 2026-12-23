@@ -20,7 +20,7 @@ export const doctor = {
 
 /** Valores padrão; os do Supabase os substituem na publicação. */
 const contactDefaults = {
-  whatsapp: "5518991061661" as string | null,
+  whatsapp: "5511933749848" as string | null,
   whatsappMessage:
     "Olá, Dr. Marco Aurélio! Vim pelo site e gostaria de agendar uma consulta. Poderia me informar os horários disponíveis?",
   phone: null as string | null,

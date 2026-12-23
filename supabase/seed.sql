@@ -2,7 +2,7 @@
 insert into public.site_content (key, value) values (
   'contact_info',
   jsonb_build_object(
-    'whatsapp', '5518991061661',
+    'whatsapp', '5511933749848',
     'whatsappMessage', 'Olá, Dr. Marco Aurélio! Vim pelo site e gostaria de agendar uma consulta. Poderia me informar os horários disponíveis?',
     'phone', null,
     'phoneDisplay', null,
