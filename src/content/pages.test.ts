@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { institutions, practiceAreas } from "./pages";
+import { about, honors, institutions, practiceAreas } from "./pages";
 
 describe("vínculos institucionais", () => {
   it("têm nome, sigla e link https", () => {
@@ -18,21 +18,46 @@ describe("vínculos institucionais", () => {
 });
 
 describe("áreas de atuação", () => {
-  it("cada grupo tem título e itens", () => {
-    expect(practiceAreas.length).toBeGreaterThan(0);
+  it("são seis, cada uma com título, descrição e ícone próprio", () => {
+    expect(practiceAreas).toHaveLength(6);
     for (const area of practiceAreas) {
       expect(area.title.trim()).not.toBe("");
-      expect(area.items.length, area.title).toBeGreaterThan(0);
+      expect(area.description.trim(), area.title).not.toBe("");
     }
+    expect(new Set(practiceAreas.map((a) => a.icon)).size).toBe(practiceAreas.length);
   });
 
-  it("nenhuma condição aparece em dois grupos", () => {
-    const all = practiceAreas.flatMap((a) => a.items);
-    expect(new Set(all).size).toBe(all.length);
+  it("não se repetem", () => {
+    const titles = practiceAreas.map((a) => a.title);
+    expect(new Set(titles).size).toBe(titles.length);
   });
 
   it("não lista Hemoterapia nem Clínica Médica como área", () => {
-    const text = practiceAreas.flatMap((a) => [a.title, ...a.items]).join(" ");
+    const text = practiceAreas.flatMap((a) => [a.title, a.description]).join(" ");
     expect(text).not.toMatch(/Hemoterapia|Clínica Médica/);
+  });
+});
+
+describe("formação", () => {
+  it("cada item tem título e instituição; ano, quando houver, com 4 dígitos", () => {
+    for (const t of about.training) {
+      expect(t.title.trim()).not.toBe("");
+      expect(t.institution.trim()).not.toBe("");
+      if (t.year !== undefined) expect(t.year).toMatch(/^\d{4}$/);
+    }
+  });
+});
+
+describe("homenagens", () => {
+  it("cada foto tem duas larguras, texto alternativo e legenda", () => {
+    for (const h of honors) {
+      expect(h.base).toMatch(/^\/images\/homenagens\/[a-z0-9-]+$/);
+      expect(h.widths.length).toBeGreaterThan(0);
+      expect(h.alt.trim()).not.toBe("");
+      expect(h.title.trim()).not.toBe("");
+      expect(h.caption.trim()).not.toBe("");
+      expect(h.width).toBeGreaterThan(0);
+      expect(h.height).toBeGreaterThan(0);
+    }
   });
 });

@@ -1,6 +1,7 @@
 import { doctor } from "@/content/site";
-import { about } from "@/content/pages";
+import { about, honors } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo";
+import { withBase } from "@/lib/site";
 import Card from "@/components/ui/Card";
 import ContactCta from "@/components/sections/ContactCta";
 import HeroDecoration from "@/components/sections/HeroDecoration";
@@ -45,10 +46,12 @@ export default function SobrePage() {
                 aria-hidden="true"
                 className="absolute top-1.5 -left-[37px] h-3 w-3 rounded-full bg-primary ring-4 ring-sage md:-left-[45px]"
               />
-              <p className="inline-block rounded-full bg-surface px-3 py-1 text-sm font-semibold text-primary">
-                Conclusão em {t.year}
-              </p>
-              <h3 className="mt-3 text-xl md:text-2xl">{t.title}</h3>
+              {t.year ? (
+                <p className="mb-3 inline-block rounded-full bg-surface px-3 py-1 text-sm font-semibold text-primary">
+                  Conclusão em {t.year}
+                </p>
+              ) : null}
+              <h3 className="text-xl md:text-2xl">{t.title}</h3>
               <p className="mt-1">{t.institution}</p>
             </li>
           ))}
@@ -74,6 +77,36 @@ export default function SobrePage() {
           ))}
         </ul>
       </Section>
+
+      {honors.length > 0 ? (
+        <Section tone="sage" labelledBy="homenagens-titulo">
+          <SectionHeading id="homenagens-titulo" eyebrow="Reconhecimento" title="Homenagens e prêmios" />
+          <ul className="grid items-start gap-8 md:grid-cols-2">
+            {honors.map((h) => (
+              <li key={h.base}>
+                <figure className="overflow-hidden rounded-2xl bg-surface shadow-card">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={withBase(`${h.base}-${h.widths[0]}.webp`)}
+                    srcSet={h.widths.map((w) => `${withBase(`${h.base}-${w}.webp`)} ${w}w`).join(", ")}
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    width={h.width}
+                    height={h.height}
+                    alt={h.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-auto w-full"
+                  />
+                  <figcaption className="p-5">
+                    <span className="block font-serif text-lg text-primary-dark">{h.title}</span>
+                    <span className="mt-1 block text-sm">{h.caption}</span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
       <ContactCta />
     </>

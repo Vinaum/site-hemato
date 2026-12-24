@@ -8,7 +8,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 export const metadata = pageMetadata({
   title: "Áreas de atuação",
   description:
-    "Áreas de atuação do Dr. Marco Aurélio Sartori em hematologia: alterações do sangue, coagulação e trombose, e onco-hematologia.",
+    "Áreas de atuação do Dr. Marco Aurélio Sartori em hematologia: anemias e alterações do sangue, coagulação e trombose, onco-hematologia, alterações laboratoriais, doenças hereditárias e acompanhamento especializado.",
   path: "/atuacao/",
 });
 
