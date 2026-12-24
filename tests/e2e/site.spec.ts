@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { heroPhotos } from "../../src/content/pages";
 import { contact } from "../../src/content/site";
+import { isMyMapsEmbedUrl } from "../../src/lib/content";
+import { directionsUrl } from "../../src/lib/maps";
 import { publications } from "../../src/content/publications";
 
 const PREFIX = "/site-hematologista";
@@ -176,23 +178,24 @@ test("seção de publicações na inicial aparece só quando há publicações",
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Publicações científicas");
 });
 
-test("mapa do consultório aparece com o endereço cadastrado", async ({ page }) => {
-  await page.goto("./");
-  const hasMap = !!contact.address && !!contact.mapEmbedUrl && !!contact.mapUrl;
-  const map = page.getByTestId("map-large");
+test("consultórios na página Consultas: endereço, Como chegar e mapa opcional", async ({ page }) => {
+  await page.goto("consultas/");
+  for (const o of contact.offices) {
+    const card = page.getByRole("listitem").filter({
+      has: page.getByRole("heading", { name: o.name, exact: true }),
+    });
+    await expect(card.getByText(o.address, { exact: true })).toBeVisible();
+    await expect(card.getByRole("link", { name: /Como chegar/ })).toHaveAttribute("href", directionsUrl(o.address));
+  }
 
-  if (!hasMap) {
+  const map = page.getByTestId("map-large");
+  if (!isMyMapsEmbedUrl(contact.mapEmbedUrl)) {
     await expect(map).toHaveCount(0);
     return;
   }
-
   const iframe = map.locator("iframe");
-  await expect(iframe).toHaveAttribute("src", contact.mapEmbedUrl as string);
+  await expect(iframe).toHaveAttribute("src", contact.mapEmbedUrl);
   await expect(iframe).toHaveAttribute("title", /Mapa/);
-  await expect(map.getByRole("link", { name: /Abrir no Google Maps/ })).toHaveAttribute(
-    "href",
-    contact.mapUrl as string,
-  );
 });
 
 test("vínculos institucionais: blocos com links externos", async ({ page }) => {
@@ -272,15 +275,17 @@ test("logomarca no rodapé com o nome do médico como texto alternativo", async 
   await expect.poll(() => logo.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 });
 
-test("rodapé em duas áreas: menu em linha, contato e endereço", async ({ page }) => {
+test("rodapé em duas áreas: menu em linha, contato e consultórios", async ({ page }) => {
   await page.goto("./");
   const footer = page.getByRole("contentinfo");
   await expect(footer.getByRole("navigation", { name: "Rodapé" }).getByRole("link")).not.toHaveCount(0);
   await expect(footer.getByRole("heading", { name: "Navegação" })).toHaveCount(0);
   await expect(footer.getByRole("heading", { name: "Contato" })).toBeVisible();
-  if (contact.address) {
-    await expect(footer.getByRole("heading", { name: "Endereço" })).toBeVisible();
-    await expect(footer.getByText(contact.address)).toBeVisible();
+  if (contact.offices.length > 0) {
+    await expect(footer.getByRole("heading", { name: /^Consultórios?$/ })).toBeVisible();
+    for (const o of contact.offices) {
+      await expect(footer.getByText(o.address, { exact: true })).toBeVisible();
+    }
   }
   await expect(footer.getByText(/CRM-SP/)).toBeVisible();
 });

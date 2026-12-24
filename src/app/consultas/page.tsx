@@ -3,8 +3,10 @@ import HeroDecoration from "@/components/sections/HeroDecoration";
 import { contact } from "@/content/site";
 import { consultations } from "@/content/pages";
 import { getContactLinks } from "@/lib/contact";
+import { directionsUrl, mapReady } from "@/lib/maps";
 import ButtonLink from "@/components/ui/ButtonLink";
 import Card from "@/components/ui/Card";
+import MapEmbed from "@/components/ui/MapEmbed";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -16,6 +18,7 @@ export const metadata = pageMetadata({
 
 export default function ConsultasPage() {
   const links = getContactLinks();
+  const offices = contact.offices;
 
   return (
     <>
@@ -57,16 +60,39 @@ export default function ConsultasPage() {
             <h3 className="text-xl">Orientações</h3>
             <p className="mt-3">{consultations.guidance}</p>
           </Card>
-          <Card>
-            <h3 className="text-xl">Endereço</h3>
-            <p className="mt-3">{contact.address}</p>
-          </Card>
-          <Card>
-            <h3 className="text-xl">Horários</h3>
-            <p className="mt-3">{contact.hours}</p>
-          </Card>
         </div>
       </Section>
+
+      {offices.length > 0 ? (
+        <Section labelledBy="consultorios-titulo">
+          <SectionHeading
+            id="consultorios-titulo"
+            eyebrow="Endereços"
+            title={offices.length > 1 ? "Consultórios" : "Consultório"}
+            intro={contact.hours ? `Horário de atendimento: ${contact.hours}.` : undefined}
+          />
+          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {offices.map((o) => (
+              <li key={`${o.name}-${o.address}`}>
+                <Card>
+                  <h3 className="text-xl">{o.name}</h3>
+                  <address className="mt-3 not-italic">{o.address}</address>
+                  <a
+                    href={directionsUrl(o.address)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-block font-medium text-primary underline underline-offset-4 hover:text-primary-dark"
+                  >
+                    Como chegar
+                    <span className="sr-only"> a {o.name} (abre em uma nova aba)</span>
+                  </a>
+                </Card>
+              </li>
+            ))}
+          </ul>
+          {mapReady ? <MapEmbed className="mt-10" /> : null}
+        </Section>
+      ) : null}
     </>
   );
 }

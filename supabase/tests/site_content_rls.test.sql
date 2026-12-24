@@ -11,7 +11,7 @@ insert into public.admin_users (user_id) values ('11111111-1111-1111-1111-111111
 -- Conteúdo de partida (como dono do banco)
 insert into public.site_content (key, value) values ('contact_info', jsonb_build_object(
   'whatsapp', '5518991061661', 'whatsappMessage', 'Olá!', 'phone', null, 'phoneDisplay', null,
-  'email', null, 'instagram', null, 'address', 'Endereço original', 'hours', null))
+  'email', null, 'instagram', null, 'mapEmbedUrl', null, 'offices', jsonb_build_array(jsonb_build_object('name', 'Consultório', 'address', 'Endereço original')), 'hours', null))
 on conflict (key) do update set value = excluded.value;
 
 -- ===== Visitante (anon) =====

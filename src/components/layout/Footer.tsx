@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { contact, doctor, navItems } from "@/content/site";
 import { getContactLinks } from "@/lib/contact";
-import { mapReady } from "@/lib/maps";
+import { directionsUrl } from "@/lib/maps";
 import { withBase } from "@/lib/site";
 import Container from "@/components/ui/Container";
-import MapEmbed from "@/components/ui/MapEmbed";
 
 type ContactItem = { label: string; value: string; href: string; external: boolean };
 
-/** 5518991061661 -> (18) 99106-1661 */
+/** 5511933749848 -> (11) 93374-9848 */
 function formatBrPhone(digits: string | null): string | null {
   if (!digits || !/^55\d{10,11}$/.test(digits)) return null;
   const n = digits.slice(4);
@@ -119,28 +118,38 @@ export default function Footer() {
                 </a>
               </li>
             ))}
+            {contact.hours ? (
+              <li>
+                <span className={label}>Horário</span>
+                {contact.hours}
+              </li>
+            ) : null}
           </ul>
         </section>
 
-        {contact.address ? (
-          <section aria-labelledby="rodape-endereco">
-            <h2 id="rodape-endereco" className={heading}>
-              Endereço
+        {contact.offices.length > 0 ? (
+          <section aria-labelledby="rodape-consultorios" className="md:col-span-2">
+            <h2 id="rodape-consultorios" className={heading}>
+              {contact.offices.length > 1 ? "Consultórios" : "Consultório"}
             </h2>
-            <address className="mt-4 not-italic">{contact.address}</address>
-            {contact.hours ? (
-              <p className="mt-4">
-                <span className={label}>Horário</span>
-                {contact.hours}
-              </p>
-            ) : null}
+            <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {contact.offices.map((o) => (
+                <li key={`${o.name}-${o.address}`}>
+                  <span className="block font-medium text-surface">{o.name}</span>
+                  <address className="mt-1 text-sm not-italic">{o.address}</address>
+                  <a
+                    href={directionsUrl(o.address)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-2 inline-block text-sm underline underline-offset-4 ${link}`}
+                  >
+                    Como chegar
+                    <span className="sr-only"> a {o.name} (abre em uma nova aba)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </section>
-        ) : null}
-
-        {mapReady ? (
-          <div>
-            <MapEmbed size="small" />
-          </div>
         ) : null}
       </Container>
 

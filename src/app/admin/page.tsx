@@ -7,11 +7,14 @@ import { contact } from "@/content/site";
 import {
   contactToForm,
   formToContact,
+  MAX_OFFICES,
+  OFFICE_LIMITS,
   parseContactInfo,
   validateContact,
   type ContactErrors,
   type ContactForm,
   type ContactKey,
+  type Office,
 } from "@/lib/content";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import NoticeEditor from "@/components/admin/NoticeEditor";
@@ -19,15 +22,25 @@ import NoticeEditor from "@/components/admin/NoticeEditor";
 type Phase = "loading" | "ready" | "denied" | "expired";
 type Notice = { kind: "ok" | "error"; text: string } | null;
 
-const FIELDS: { key: ContactKey; label: string; help?: string; multiline?: boolean; type?: string }[] = [
+type Field = { key: ContactKey; label: string; help?: string; multiline?: boolean; type?: string };
+
+const FIELDS: Field[] = [
   { key: "whatsapp", label: "WhatsApp", help: "Só números: 55 + DDD + número. Ex.: 5511987654321", type: "tel" },
   { key: "whatsappMessage", label: "Mensagem pronta do WhatsApp", help: "Texto que aparece digitado quando o paciente abre a conversa.", multiline: true },
   { key: "phone", label: "Telefone para ligações", help: "Só números: 55 + DDD + número. Deixe vazio se não houver.", type: "tel" },
   { key: "phoneDisplay", label: "Telefone como aparece escrito", help: "Ex.: (18) 3333-4444. Vazio = formato automático." },
   { key: "email", label: "E-mail", type: "email" },
   { key: "instagram", label: "Instagram", help: "Endereço completo do perfil. Ex.: https://www.instagram.com/usuario/", type: "url" },
-  { key: "address", label: "Endereço do consultório", multiline: true },
+];
+
+const FIELDS_AFTER_OFFICES: Field[] = [
   { key: "hours", label: "Horário de atendimento", help: "Ex.: Segunda a sexta, das 8h às 18h. Vazio = não aparece no site.", multiline: true },
+  {
+    key: "mapEmbedUrl",
+    label: "Mapa dos consultórios (Google My Maps)",
+    help: "No My Maps: menu ⋮ > Incorporar no meu site. Cole o código inteiro ou só o link. Vazio = sem mapa no site.",
+    multiline: true,
+  },
 ];
 
 const input =
@@ -79,6 +92,12 @@ export default function AdminPage() {
       if (error) setNotice({ kind: "error", text: "Não foi possível carregar os dados atuais. Recarregue a página." });
       const current = data ? parseContactInfo(data.value) : null;
       if (current) setForm(contactToForm(current));
+      else if (data) {
+        setNotice({
+          kind: "error",
+          text: "Os dados salvos estão num formato antigo. Confira os campos abaixo e clique em Salvar alterações para atualizar.",
+        });
+      }
       setUpdatedAt(data?.updated_at ?? null);
       setPhase("ready");
     })();
@@ -96,6 +115,76 @@ export default function AdminPage() {
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => ({ ...e, [key]: undefined }));
     setNotice(null);
+  }
+
+  function updateOffice(index: number, field: keyof Office, value: string) {
+    setForm((f) => ({
+      ...f,
+      offices: f.offices.map((o, i) => (i === index ? { ...o, [field]: value } : o)),
+    }));
+    setErrors((e) => ({ ...e, [`offices.${index}.${field}`]: undefined, offices: undefined }));
+    setNotice(null);
+  }
+
+  function addOffice() {
+    setForm((f) => (f.offices.length >= MAX_OFFICES ? f : { ...f, offices: [...f.offices, { name: "", address: "" }] }));
+    setNotice(null);
+  }
+
+  function removeOffice(index: number) {
+    setForm((f) => ({ ...f, offices: f.offices.filter((_, i) => i !== index) }));
+    setErrors({});
+    setNotice(null);
+  }
+
+  function renderField(f: Field) {
+    const err = errors[f.key];
+    const describedBy = [f.help ? `${f.key}-ajuda` : "", err ? `${f.key}-erro` : ""].filter(Boolean).join(" ") || undefined;
+    const common = {
+      id: f.key,
+      value: form[f.key],
+      "aria-invalid": err ? true : undefined,
+      "aria-describedby": describedBy,
+      className: `${input} ${err ? "border-red-700" : "border-bronze"}`,
+    };
+    return (
+      <div key={f.key}>
+        <label htmlFor={f.key} className="font-medium">{f.label}</label>
+        {f.multiline ? (
+          <textarea {...common} rows={f.key === "whatsappMessage" || f.key === "mapEmbedUrl" ? 3 : 2}
+            onChange={(e) => update(f.key, e.target.value)} />
+        ) : (
+          <input {...common} type={f.type ?? "text"}
+            onChange={(e) => update(f.key, e.target.value)} />
+        )}
+        {f.help ? <p id={`${f.key}-ajuda`} className="mt-1 text-sm">{f.help}</p> : null}
+        {err ? <p id={`${f.key}-erro`} className="mt-1 text-sm font-medium text-red-800">{err}</p> : null}
+      </div>
+    );
+  }
+
+  function renderOfficeInput(index: number, field: keyof Office, labelText: string) {
+    const id = `offices-${index}-${field}`;
+    const err = errors[`offices.${index}.${field}`];
+    const common = {
+      id,
+      value: form.offices[index][field],
+      maxLength: OFFICE_LIMITS[field],
+      "aria-invalid": err ? true : undefined,
+      "aria-describedby": err ? `${id}-erro` : undefined,
+      className: `${input} ${err ? "border-red-700" : "border-bronze"}`,
+    };
+    return (
+      <div>
+        <label htmlFor={id} className="font-medium">{labelText}</label>
+        {field === "address" ? (
+          <textarea {...common} rows={2} onChange={(e) => updateOffice(index, field, e.target.value)} />
+        ) : (
+          <input {...common} type="text" onChange={(e) => updateOffice(index, field, e.target.value)} />
+        )}
+        {err ? <p id={`${id}-erro`} className="mt-1 text-sm font-medium text-red-800">{err}</p> : null}
+      </div>
+    );
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -206,31 +295,37 @@ export default function AdminPage() {
       </div>
 
       <form onSubmit={onSubmit} noValidate className="mt-10 space-y-7">
-        {FIELDS.map((f) => {
-          const err = errors[f.key];
-          const describedBy = [f.help ? `${f.key}-ajuda` : "", err ? `${f.key}-erro` : ""].filter(Boolean).join(" ") || undefined;
-          const common = {
-            id: f.key,
-            value: form[f.key],
-            "aria-invalid": err ? true : undefined,
-            "aria-describedby": describedBy,
-            className: `${input} ${err ? "border-red-700" : "border-bronze"}`,
-          };
-          return (
-            <div key={f.key}>
-              <label htmlFor={f.key} className="font-medium">{f.label}</label>
-              {f.multiline ? (
-                <textarea {...common} rows={f.key === "whatsappMessage" ? 3 : 2}
-                  onChange={(e) => update(f.key, e.target.value)} />
-              ) : (
-                <input {...common} type={f.type ?? "text"}
-                  onChange={(e) => update(f.key, e.target.value)} />
-              )}
-              {f.help ? <p id={`${f.key}-ajuda`} className="mt-1 text-sm">{f.help}</p> : null}
-              {err ? <p id={`${f.key}-erro`} className="mt-1 text-sm font-medium text-red-800">{err}</p> : null}
+        {FIELDS.map(renderField)}
+
+        <fieldset className="space-y-5">
+          <legend className="font-medium">Consultórios</legend>
+          <p className="text-sm">
+            Até {MAX_OFFICES} endereços. Cada um aparece no site com o link &quot;Como chegar&quot;.
+            Blocos totalmente vazios são ignorados ao salvar.
+          </p>
+          {form.offices.map((_, i) => (
+            <div key={i} className="space-y-4 rounded-2xl border border-line bg-surface p-5">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="font-serif text-lg">Consultório {i + 1}</h2>
+                <button type="button" onClick={() => removeOffice(i)}
+                  className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-red-800 hover:bg-red-50">
+                  Remover<span className="sr-only"> consultório {i + 1}</span>
+                </button>
+              </div>
+              {renderOfficeInput(i, "name", "Nome")}
+              {renderOfficeInput(i, "address", "Endereço completo")}
             </div>
-          );
-        })}
+          ))}
+          {errors.offices ? <p role="alert" className="text-sm font-medium text-red-800">{errors.offices}</p> : null}
+          {form.offices.length < MAX_OFFICES ? (
+            <button type="button" onClick={addOffice}
+              className="inline-flex min-h-11 items-center rounded-md border border-primary px-5 py-2 font-medium text-primary hover:bg-sage">
+              Adicionar consultório
+            </button>
+          ) : null}
+        </fieldset>
+
+        {FIELDS_AFTER_OFFICES.map(renderField)}
 
         {notice ? (
           <p role={notice.kind === "error" ? "alert" : "status"}

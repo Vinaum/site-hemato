@@ -8,8 +8,16 @@ insert into public.site_content (key, value) values (
     'phoneDisplay', null,
     'email', null,
     'instagram', null,
-    'address', 'Rua Domingos de Morais, 2781 - São Paulo, SP - 04035-001',
-    'hours', null
+    'hours', 'Segunda a sexta, das 8h às 18h',
+    'mapEmbedUrl', null,
+    'offices', jsonb_build_array(
+      jsonb_build_object('name', 'Livance Av. Paulista',
+        'address', 'Av. Paulista, 2064 - 21º andar - Bela Vista, São Paulo - SP, 01310-200'),
+      jsonb_build_object('name', 'Oncologia D''Or Alphaville',
+        'address', 'Alameda Araguaia, 2550 - 7º andar - Alphaville Industrial, Barueri - SP, 06455-000'),
+      jsonb_build_object('name', 'Oncologia D''Or Osasco',
+        'address', 'R. dos Marianos, 443 - Centro, Osasco - SP, 06016-050')
+    )
   )
 )
 on conflict (key) do nothing;
